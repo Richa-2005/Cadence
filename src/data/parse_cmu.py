@@ -18,7 +18,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from schema import MAX_SEQ_LEN, N_FEATURES
+if __package__:
+    from .schema import MAX_SEQ_LEN, N_FEATURES
+else:  # Direct script invocation
+    from schema import MAX_SEQ_LEN, N_FEATURES
 
 RAW_PATH = Path(__file__).resolve().parents[2] / "data" / "raw" / "cmu" / "DSL-StrongPasswordData.csv"
 OUT_PATH = Path(__file__).resolve().parents[2] / "data" / "processed" / "cmu.npz"

@@ -10,3 +10,9 @@ body{font-family:'Inter',Arial,sans-serif;font-size:16px;line-height:1.6}.eyebro
 .hero-copy,.explain>*,.typing-explainer,.guide-panel>*,.typing-panel,.rhythm-comparison{min-width:0}.comparison-heading h3,.person-heading span{overflow-wrap:anywhere}
 @media(max-width:400px){.finger-trails{gap:6px}.finger-trails kbd{width:32px;height:39px}.identity-flow{padding:14px 5px;gap:2px}.identity-flow>span{font-size:11px}.keystroke-art{padding:22px 15px}.key-timeline small{font-size:11px}.score-numbers{grid-template-columns:1fr}.guide-tabs button{font-size:16px}.target-phrase{font-size:26px}.comparison-heading h3{font-size:19px}}
 @media(max-width:400px){.identity-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.identity-flow>svg{display:none}.identity-flow>span{font-size:14px;overflow-wrap:anywhere;min-width:0}.key-timeline small{font-size:14px;white-space:normal;text-align:center}.meter-labels{font-size:14px}}
+
+.recording-settings { margin-top: 1.5rem; border-top: 1px solid #d7d1c4; padding-top: 1rem; }
+.recording-settings summary { cursor: pointer; font-size: 1.05rem; }
+.recording-consent { display: flex; gap: .65rem; align-items: flex-start; line-height: 1.5; }
+.recording-settings .recording-consent input { width: 20px; height: 20px; flex: 0 0 20px; margin-top: .2rem; }
+.paired-scores { font-size: 1.1rem; line-height: 1.6; }

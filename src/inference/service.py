@@ -72,7 +72,7 @@ class InferenceService:
         return EnrolledReference((reference / norm).tolist(), self.model_sha256,
                                  self.normalizer_sha256)
 
-    def verify(self, features, mask, reference, *, threshold=None):
+    def verify(self, features, mask, reference, *, threshold=None, attempts=1):
         if (reference.model_sha256 != self.model_sha256
                 or reference.normalizer_sha256 != self.normalizer_sha256):
             raise ValueError('Reference belongs to a different model or normalizer; re-enrol')
@@ -80,10 +80,11 @@ class InferenceService:
         if (reference.samples != 5 or vector.shape != (64,) or not np.isfinite(vector).all()
                 or not np.isclose(np.linalg.norm(vector), 1, atol=1e-5)):
             raise ValueError('Invalid enrolled reference')
-        if len(features) != 1:
-            raise ValueError('Verification requires one typing attempt')
+        if attempts not in (1, 2) or len(features) != attempts:
+            raise ValueError('Verification requires the requested one or two typing attempts')
         if threshold is not None and (not np.isfinite(threshold) or not 0 <= threshold <= 2):
             raise ValueError('Threshold must be finite and in [0,2]')
-        distance = float(np.linalg.norm(self.embed(features, mask)[0] - vector))
-        return dict(distance=distance, threshold=threshold,
+        distances = np.linalg.norm(self.embed(features, mask) - vector, axis=1).astype(float).tolist()
+        distance = float(np.mean(distances))
+        return dict(distance=distance, threshold=threshold, distances=distances, attempts=attempts,
                     accepted=None if threshold is None else distance <= threshold)

@@ -36,7 +36,10 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from schema import MAX_SEQ_LEN, N_FEATURES
+if __package__:
+    from .schema import MAX_SEQ_LEN, N_FEATURES
+else:  # Direct script invocation
+    from schema import MAX_SEQ_LEN, N_FEATURES
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INPUT_DIR = REPO_ROOT / "data" / "raw" / "aalto"

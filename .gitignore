@@ -37,4 +37,8 @@ docs/
 
 # Local model assets and evaluation exports
 /artifacts/
+/release/*.zip
+/notebooks/*.ipynb
+*.pt
+*.sqlite3*
 *.tsbuildinfo
