@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
-const [portText, token] = readFileSync(0, 'utf8').split(' ');
+const [portText, token, exportPath] = JSON.parse(readFileSync(0, 'utf8'));
 const port = Number(portText);
 assert(token);
 assert(Number.isInteger(port) && port > 0);
 const origin = 'http://127.0.0.1:' + port;
 const browser = await chromium.launch({channel: 'chrome', headless: true});
 try {
-  const page = await browser.newPage();
+  let page = await browser.newPage();
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -65,23 +65,65 @@ try {
   };
 
   await page.getByLabel('What should we call you?').fill('Synthetic');
-  const settings = page.getByText('Volunteer recording', {exact:true});
-  await settings.click();
-  const consent = page.getByLabel(/I agree to save/);
-  await consent.check();
-  await page.getByLabel(/alias code/).fill('synthetic');
-  await page.getByLabel('Current session code').fill('run1');
+  const consent = () => page.getByLabel(/I agree to save/);
+  const optIn = async visit => {
+    assert.equal(await consent().isChecked(), false);
+    await consent().check();
+    await page.getByLabel(/alias code/).fill('p01');
+    await page.getByLabel('Current session code').fill(visit);
+  };
+  await page.getByText('Volunteer recording', {exact:true}).click();
+  await optIn('visit1');
+  const typing = page.getByLabel('Type this phrase');
+  await typing.click();
+  await page.keyboard.down('a');
+  await typing.blur();
+  await page.keyboard.up('a');
+  await page.getByText(/Capture was interrupted/).waitFor();
+  assert.equal(await typing.inputValue(), '');
+  await typing.pressSequentially('wrong phrase');
+  await button('Save attempt').click();
+  await page.getByText(/complete phrase exactly/).waitFor();
+  await button('Retry attempt').click();
+  assert.deepEqual(await recordings(), []);
+  assert.deepEqual(await get('profiles'), []);
+  console.log('PASS: interrupted key and wrong phrase cleared before enrolment.');
   for (let i = 0; i < 4; i++) {
     await type();
     await button('Save attempt').click();
   }
   await type();
   const profile = await submit('Create my reference', 'enrol');
-  await page.getByText(/Your reference is ready/).waitFor();
+  await page.getByText(/Reference and five samples saved/).waitFor();
+  assert.equal(await consent().isChecked(), false);
   await verify(1, 35);
+  assert.equal((await recordings()).length, 1, 'Opt-out verification was recorded');
+  await optIn('visit1');
+  await verify(1, 35);
+
+  // Start a fresh browser context retaining only the owner's persistent session.
+  const state = await page.context().storageState();
+  await page.close();
+  page = await browser.newPage({storageState:state});
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(8000);
+  await page.goto(origin);
+  await page.getByText('Local model connected').waitFor();
+  await button('Verify').click();
+  await page.getByLabel('Compare against').selectOption(String(profile.id));
+  await page.getByText('Volunteer recording', {exact:true}).click();
+  await optIn('visit2');
   await verify(2, 160);
+  assert.equal(await consent().isChecked(), false);
   const before = await recordings();
   assert.deepEqual(before.map(r => r.sample.features.length), [5,1,2]);
+  assert.deepEqual(before.map(r => r.session), ['visit1','visit1','visit2']);
+  assert(before.every(r => r.profile_id === profile.id && r.reference_key === before[0].reference_key));
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', {name:/Download this session/}).click();
+  await (await download).saveAs(exportPath);
+  assert.deepEqual(JSON.parse(readFileSync(exportPath, 'utf8')).recordings, before);
+  console.log('PASS: opt-in reset, opt-out, return visit, linked samples and download.');
   // An independent Chrome cookie jar must have no access to the first profile.
   console.log('Opening isolated visitor context');
   const visitor = await browser.newPage();
@@ -121,7 +163,7 @@ try {
   await page.getByText('Volunteer recordings deleted (3).', {exact:false}).waitFor();
   assert.deepEqual(await recordings(), []);
   console.log('Confirmed three deletions');
-  assert.equal(await consent.isChecked(), false, 'Recording still enabled after deletion');
+  assert.equal(await consent().isChecked(), false, 'Recording still enabled after deletion');
   await verify(1, 35);
   await page.reload();
   await page.getByText('Local model connected').waitFor();

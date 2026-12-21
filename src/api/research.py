@@ -3,11 +3,11 @@ import hashlib
 import json
 import uuid
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 
 class RecordingConsent(BaseModel):
-    consent: bool = False
+    consent: StrictBool = False
     participant: str = Field(default='', max_length=40, pattern=r'^[a-zA-Z0-9_-]*$')
     session: str = Field(default='', max_length=40, pattern=r'^[a-zA-Z0-9_-]*$')
 

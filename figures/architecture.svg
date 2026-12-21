@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610" role="img" aria-labelledby="title desc">
+  <title id="title">Cadence · From keystrokes to a verification decision</title>
+  <desc id="desc">Follow steps 1 to 6 clockwise. Enrolment stores the normalised mean of five embeddings in SQLite. Verification compares one or two embeddings with that reference and accepts when the mean Euclidean distance is at or below the server cutoff.</desc>
+  <style>
+    text {font-family: Arial, sans-serif; fill: #162d46}
+    .heading {font-size: 25px; font-weight: bold}
+    .body {font-size: 19px; fill: #354f68}
+    .label {font-size: 15px; font-weight: bold; letter-spacing: 1.5px}
+    .teal {fill: #007367}
+    .purple {fill: #6246af}
+    .light {fill: #fff}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L7 4L1 7Z" fill="#007367"/></marker>
+    <marker id="branch" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L7 4L1 7Z" fill="#6246af"/></marker>
+  </defs>
+  <rect width="1080" height="610" rx="22" fill="#f1f6fa"/>
+  <path d="M32 39h9l5-12 8 25 6-19 4 6h10" fill="none" stroke="#007367" stroke-width="4" stroke-linejoin="round"/>
+  <text x="88" y="47" class="heading">Cadence verification pipeline</text>
+  <text x="1048" y="44" text-anchor="end" class="label teal">LOCAL INFERENCE</text>
+  <g stroke="#007367" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M328 156h59"/><path d="M688 156h59"/><path d="M900 238v53"/>
+    <path d="M752 379h-59"/><path d="M392 379h-59"/>
+  </g>
+  <g transform="translate(32 72)">
+    <rect width="296" height="166" rx="16" fill="#fff" stroke="#cbdbe6"/>
+    <text x="20" y="31" class="label teal">01   /   REACT</text>
+    <path transform="translate(243 16)" d="M0 1h32v20H0zM5 7h2m5 0h2m5 0h2m5 0h1M9 15h14" stroke="#007367" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="20" y="66" class="heading">Capture</text>
+    <text x="20" y="94" class="body">Record key presses</text>
+    <text x="20" y="120" class="body">and releases in the</text>
+    <text x="20" y="146" class="body">browser (milliseconds).</text>
+  </g>
+  <g transform="translate(392 72)">
+    <rect width="296" height="166" rx="16" fill="#fff" stroke="#cbdbe6"/>
+    <text x="20" y="31" class="label teal">02   /   FASTAPI</text>
+    <path transform="translate(243 16)" d="M0 3h32M0 11h32M0 19h32M9 0v6m13 2v6M14 16v6" stroke="#007367" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="20" y="66" class="heading">Preprocessing</text>
+    <text x="20" y="94" class="body">H, UD, DD in seconds</text>
+    <text x="20" y="120" class="body">70 steps + padding mask</text>
+    <text x="20" y="146" class="body">Signed log and scaling</text>
+  </g>
+  <g transform="translate(752 72)">
+    <rect width="296" height="166" rx="16" fill="#fff" stroke="#cbdbe6"/>
+    <text x="20" y="31" class="label teal">03   /   PYTORCH</text>
+    <path transform="translate(243 16)" d="M0 1h6v20H0zM12 4h6v14h-6zM24 7h6v8h-6z" stroke="#007367" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="20" y="66" class="heading">Encoder</text>
+    <text x="20" y="94" class="body">Masked 1D convolutions</text>
+    <text x="20" y="120" class="body">Packed LSTM</text>
+    <text x="20" y="146" class="body">Linear projection</text>
+  </g>
+  <g transform="translate(752 296)">
+    <rect width="296" height="166" rx="16" fill="#fff" stroke="#cbdbe6"/>
+    <text x="20" y="31" class="label teal">04   /   PER SAMPLE</text>
+    <path transform="translate(243 16)" d="M0 9v4M6 4v14M12 0v22M18 7v8M24 2v18M30 9v4" stroke="#007367" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="20" y="66" class="heading">Embedding</text>
+    <text x="20" y="94" class="body">L2 normalisation gives</text>
+    <text x="20" y="120" class="body">one 64-dimensional</text>
+    <text x="20" y="146" class="body">unit vector per attempt.</text>
+  </g>
+  <g transform="translate(392 296)">
+    <rect width="296" height="166" rx="16" fill="#fff" stroke="#cbdbe6"/>
+    <text x="20" y="31" class="label teal">05   /   VERIFICATION</text>
+    <path transform="translate(243 16)" d="M0 11h31M5 6l-5 5 5 5M26 6l5 5-5 5" stroke="#007367" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="20" y="66" class="heading">Similarity</text>
+    <text x="20" y="94" class="body">Euclidean distance to</text>
+    <text x="20" y="120" class="body">the saved reference.</text>
+    <text x="20" y="146" class="body">Average if two probes.</text>
+  </g>
+  <g transform="translate(32 296)">
+    <rect width="296" height="166" rx="16" fill="#15344d" stroke="#cbdbe6"/>
+    <text x="20" y="31" class="label light">06   /   SERVER POLICY</text>
+    <path transform="translate(243 16)" d="M2 10l10 10L31 1" stroke="#8fe4d0" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="20" y="66" class="heading light">Decision</text>
+    <text x="20" y="94" class="body light">Server selects cutoff</text>
+    <text x="20" y="120" class="body light">by probe count. Accept</text>
+    <text x="20" y="146" class="body light">if distance ≤ cutoff.</text>
+  </g>
+  <g stroke="#6246af" stroke-width="3" marker-end="url(#branch)">
+    <path d="M900 462v40"/><path d="M540 506v-39"/>
+  </g>
+  <rect x="32" y="506" width="1016" height="76" rx="15" fill="#eeeafb" stroke="#d5caf5"/>
+  <text x="52" y="538" class="label purple">ENROLMENT</text>
+  <text x="52" y="563" class="body purple">SQLite</text>
+  <path d="M202 522v44" stroke="#c6b9ee" stroke-width="2"/>
+  <text x="228" y="538" class="body">Average five embeddings and L2-normalise the mean.</text>
+  <text x="228" y="563" class="body">Save this reference with the profile for subsequent comparisons.</text>
+</svg>

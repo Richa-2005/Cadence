@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610" role="img" aria-labelledby="title desc">
+  <title id="title">Cadence v1 · Siamese training</title>
+  <desc id="desc">Samples A and B pass through the same two masked convolutions, packed LSTM and linear projection. Their unit embeddings are compared by Euclidean distance for contrastive loss.</desc>
+  <style>
+    text {font-family: Arial, sans-serif; fill: #162d46}
+    .heading {font-size: 25px; font-weight: bold}
+    .body {font-size: 19px; fill: #354f68}
+    .label {font-size: 15px; font-weight: bold; letter-spacing: 1.5px}
+    .teal {fill: #007367}
+    .purple {fill: #6246af}
+    .light {fill: #fff}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L7 4L1 7Z" fill="#007367"/></marker>
+    <marker id="branch" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L7 4L1 7Z" fill="#6246af"/></marker>
+  </defs>
+  <rect width="1080" height="610" rx="22" fill="#f1f6fa"/>
+  <path d="M32 39h9l5-12 8 25 6-19 4 6h10" fill="none" stroke="#007367" stroke-width="4" stroke-linejoin="round"/>
+  <text x="88" y="47" class="heading">Cadence v1 · Siamese training</text>
+  <text x="1048" y="44" text-anchor="end" class="label teal">43,968 TRAINABLE PARAMETERS</text>
+  <rect x="202" y="76" width="702" height="326" rx="18" fill="#dff2ef" stroke="#9ccfc8"/>
+  <text x="553" y="108" text-anchor="middle" class="label teal">ONE ENCODER · SHARED WEIGHTS FOR A AND B</text>
+  <text x="101" y="108" text-anchor="middle" class="label">TIMINGS</text>
+  <text x="989" y="108" text-anchor="middle" class="label">VECTORS</text>
+  <g transform="translate(0 126)" text-anchor="middle">
+    <rect x="24" width="154" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="101" y="29" class="body" font-weight="bold">Sample A</text>
+    <text x="101" y="56" class="body">70 × 3</text>
+    <text x="101" y="81" class="body">H · UD · DD</text>
+    <path d="M181 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="217" width="138" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="286" y="29" class="body" font-weight="bold">Conv1d</text>
+    <text x="286" y="56" class="body">3 → 32</text>
+    <text x="286" y="81" class="body">Kernel 3</text>
+    <path d="M358 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="392" width="138" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="461" y="29" class="body" font-weight="bold">Conv1d</text>
+    <text x="461" y="56" class="body">32 → 64</text>
+    <text x="461" y="81" class="body">Kernel 3</text>
+    <path d="M533 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="567" width="144" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="639" y="29" class="body" font-weight="bold">LSTM</text>
+    <text x="639" y="56" class="body">64 hidden</text>
+    <text x="639" y="81" class="body">Final state</text>
+    <path d="M714 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="748" width="142" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="819" y="29" class="body" font-weight="bold">Linear</text>
+    <text x="819" y="56" class="body">64 → 64</text>
+    <text x="819" y="81" class="body">L2 norm</text>
+    <path d="M893 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="927" width="124" height="96" rx="13" fill="#15344d" stroke="#cbdbe6"/>
+    <text x="989" y="29" class="body light" font-weight="bold">Vector A</text>
+    <text x="989" y="56" class="body light">64-D</text>
+    <text x="989" y="81" class="body light">Unit length</text>
+  </g>
+  <g transform="translate(0 239)" text-anchor="middle">
+    <rect x="24" width="154" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="101" y="29" class="body" font-weight="bold">Sample B</text>
+    <text x="101" y="56" class="body">70 × 3</text>
+    <text x="101" y="81" class="body">H · UD · DD</text>
+    <path d="M181 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="217" width="138" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="286" y="29" class="body" font-weight="bold">Conv1d</text>
+    <text x="286" y="56" class="body">3 → 32</text>
+    <text x="286" y="81" class="body">Kernel 3</text>
+    <path d="M358 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="392" width="138" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="461" y="29" class="body" font-weight="bold">Conv1d</text>
+    <text x="461" y="56" class="body">32 → 64</text>
+    <text x="461" y="81" class="body">Kernel 3</text>
+    <path d="M533 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="567" width="144" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="639" y="29" class="body" font-weight="bold">LSTM</text>
+    <text x="639" y="56" class="body">64 hidden</text>
+    <text x="639" y="81" class="body">Final state</text>
+    <path d="M714 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="748" width="142" height="96" rx="13" fill="#fff" stroke="#cbdbe6"/>
+    <text x="819" y="29" class="body" font-weight="bold">Linear</text>
+    <text x="819" y="56" class="body">64 → 64</text>
+    <text x="819" y="81" class="body">L2 norm</text>
+    <path d="M893 48h28" stroke="#007367" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="927" width="124" height="96" rx="13" fill="#15344d" stroke="#cbdbe6"/>
+    <text x="989" y="29" class="body light" font-weight="bold">Vector B</text>
+    <text x="989" y="56" class="body light">64-D</text>
+    <text x="989" y="81" class="body light">Unit length</text>
+  </g>
+  <text x="553" y="363" text-anchor="middle" class="body">After each convolution · ReLU → dropout → mask padded steps</text>
+  <text x="553" y="387" text-anchor="middle" class="body">Pack valid steps before the LSTM.</text>
+  <path d="M1051 174h15v218h-77v39" fill="none" stroke="#6246af" stroke-width="3" marker-end="url(#branch)"/>
+  <path d="M989 335v57" stroke="#6246af" stroke-width="3"/>
+  <circle cx="989" cy="392" r="5" fill="#6246af"/>
+  <rect x="24" y="436" width="1028" height="148" rx="16" fill="#eeeafb" stroke="#d5caf5"/>
+  <text x="48" y="472" class="heading purple">Contrastive loss</text>
+  <text x="1026" y="471" text-anchor="end" class="body purple">d = Euclidean distance between vectors A and B</text>
+  <path d="M48 490H1026M500 504V566" stroke="#c6b9ee" stroke-width="1.5"/>
+  <text x="48" y="525" class="label purple">SAME TYPIST · LABEL 1</text>
+  <text x="48" y="557" class="body">Minimise d² to bring the vectors closer.</text>
+  <text x="528" y="525" class="label purple">DIFFERENT TYPISTS · LABEL 0</text>
+  <text x="528" y="557" class="body">Minimise max(0, margin − d)² to separate them.</text>
+</svg>

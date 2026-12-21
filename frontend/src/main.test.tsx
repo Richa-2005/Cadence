@@ -155,3 +155,22 @@ it('keeps submission disabled if the API is offline', async () => {
   await screen.findByText(/Start the local API/);
   expect((screen.getByText('Save attempt') as HTMLButtonElement).disabled).toBe(true);
 });
+
+it('limits consent to one completed submission and clears the codes', async () => {
+  await start(true);
+  click('Volunteer recording');
+  const consent = screen.getByLabelText(/I agree to save/) as HTMLInputElement;
+  expect(consent.checked).toBe(false);
+  fireEvent.click(consent);
+  change('Person currently typing · alias code', 'p01');
+  change('Current session code', 'visit2');
+  request.mockResolvedValueOnce(response(decision));
+  typePhrase();
+  click('Compare my rhythm');
+  await screen.findByText(/Verification samples saved/);
+  expect(payload().recording).toEqual({consent:true, participant:'p01', session:'visit2'});
+  expect(consent.checked).toBe(false);
+  fireEvent.click(consent);
+  expect(field('Person currently typing · alias code').value).toBe('');
+  expect(field('Current session code').value).toBe('');
+});

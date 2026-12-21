@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Explore how Cadence uses the timing of keystrokes to compare typing samples. Read the experiments, engineering notes and limitations.">
+  <title>Cadence — Keystroke verification</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">cadence<span>.</span></a>
+  <nav aria-label="Main"><a href="#system">How it works</a><a href="#research">Evaluation</a><a href="#engineering">Engineering</a><a href="#demo">Demo</a></nav>
+  <a class="locked" href="#try"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0v3M8 11v3"/></svg>Try Cadence</a>
+</header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="hero">
+  <div>
+    <p class="kicker">Behavioural biometrics · Deep metric learning</p>
+    <h1 id="hero">A rhythm<br>of <em>your own.</em></h1>
+    <p class="lead">Cadence verifies a claimed identity by comparing the rhythm of new keystrokes with a saved typing pattern. Its Siamese CNN–LSTM encoder learns how to measure the distance between samples.</p>
+    <p class="facts">43,968 trainable parameters · 64 dimensions · Two benchmark datasets · CPU inference</p>
+    <div class="actions"><a class="primary" href="#system">Explore Cadence <span aria-hidden="true">↓</span></a><a class="watch" href="#demo"><span aria-hidden="true">▶</span>Watch demo</a></div>
+  </div>
+  <figure class="paper">
+    <div class="figuretop"><span class="micro">Timing study</span><span class="tag">Synthetic example</span></div>
+    <div class="keys" aria-hidden="true"><b>t</b><b>y</b><b>p</b><b>e</b></div>
+    <svg id="trace" viewBox="0 0 420 176" role="img" aria-label="The four letters in type on a timeline. Each bar spans a press and release."></svg>
+    <div class="switch" role="group" aria-label="Synthetic rhythm">
+      <button aria-pressed="true" data-trace="0">With overlap</button><button aria-pressed="false" data-trace="1">With pauses</button>
+    </div>
+    <figcaption id="explain" aria-live="polite"></figcaption>
+  </figure>
+</section>
+<section id="system" class="dark">
+  <div class="wrap block">
+    <p class="kicker">01 / How it works</p>
+    <div class="intro"><h2>From keys to<br><em>a comparison.</em></h2>
+      <p>Two people can type the same words with different rhythms. The local app uses the same steps for every sample, then compares a new rhythm with one enrolled profile. This page only illustrates the process.</p>
+    </div>
+    <figure class="pipeline">
+      <figcaption class="micro">Local application · Every sample</figcaption>
+      <ol class="flow">
+        <li><strong>Keystroke events</strong>Pair presses and releases in press order</li>
+        <li><strong>Timing features</strong>Hold, up–down and down–down in seconds</li>
+        <li><strong>Masked input · 70 × 3</strong>Mask padding and normalise valid timings</li>
+        <li><strong>CNN–LSTM encoder</strong>Encode the sequence and project to a unit vector</li>
+      </ol>
+      <div class="merge">One 64-dimensional embedding per sample</div>
+      <div class="fork">
+        <div><strong>Enrolment</strong>Five embeddings → normalised mean → reference</div>
+        <div><strong>Verification</strong>One or two new samples → probe embeddings</div>
+      </div>
+      <div class="merge">Euclidean distance to the reference · Average the distances for two probes</div>
+      <div class="merge">Accept at or below the calibrated cutoff for the probe count. Otherwise reject.</div>
+    </figure>
+    <details><summary>What do the three timing features measure?</summary>
+      <ul class="timings">
+        <li><strong>H · Hold</strong> measures the time from pressing a key to releasing it.</li>
+        <li><strong>UD · Up–down</strong> measures the time from the previous release to the next press. Overlapping keys give a negative value.</li>
+        <li><strong>DD · Down–down</strong> measures the time between consecutive key presses.</li>
+      </ul>
+      <p>The first key has zero UD and DD.</p>
+    </details>
+  </div>
+</section>
+<section class="wrap block" id="model">
+  <p class="kicker">02 / Model architecture</p>
+  <h2>Learning <em>distance.</em></h2>
+  <p class="lead">Cadence learns to compare two rhythms. That lets a new typist enrol without retraining the network.</p>
+  <div class="architectures">
+    <figure>
+      <figcaption class="micro">Training · Shared weights</figcaption>
+      <div class="fork"><div>Timing sequence A</div><div>Timing sequence B</div></div>
+      <div class="stage">One CNN–LSTM · Same parameters for both</div>
+      <div class="fork"><div>Embedding A</div><div>Embedding B</div></div>
+      <div class="merge">Euclidean distance between embeddings</div>
+      <div class="merge"><strong>Contrastive loss · Pair label</strong>Pull genuine pairs closer. Push impostor pairs apart inside the margin.</div>
+      <div class="merge outcome">Update shared encoder weights</div>
+    </figure>
+    <figure>
+      <figcaption class="micro">Verification · Frozen weights</figcaption>
+      <div class="fork"><div>Five enrolment samples</div><div>One or two probes</div></div>
+      <div class="stage">Same CNN–LSTM · Weights stay fixed</div>
+      <div class="fork"><div>Five embeddings → L2-normalised centroid</div><div>One embedding per probe</div></div>
+      <div class="merge">Euclidean distance from each probe to the centroid</div>
+      <div class="merge"><strong>One distance or the mean of two</strong>Apply the cutoff calibrated for that probe count.</div>
+      <div class="merge outcome">At or below → accept · Above → reject</div>
+    </figure>
+  </div>
+  <details><summary>Inside the shared encoder</summary>
+    <figure class="layers">
+      <figcaption class="micro">Shared encoder · 43,968 parameters</figcaption>
+      <ol>
+        <li><span>Masked sequence</span><code>70 × 3</code></li>
+        <li><span>1D convolutions</span><code>3 → 32 → 64</code></li>
+        <li><span>Packed LSTM</span><code>64 hidden</code></li>
+        <li><span>Linear projection</span><code>64 → 64</code></li>
+        <li><span>L2 normalisation</span><code>Unit vector</code></li>
+      </ol>
+      <p>Width-three filters detect short patterns. ReLU, dropout during training and remasking follow each convolution. The LSTM skips padding and passes its final hidden state to the projection.</p>
+    </figure>
+    <p>The training margin shapes the embedding space. A separate decision cutoff determines acceptance. A shorter distance means a closer match and has no direct interpretation as a probability.</p>
+  </details>
+</section>
+<section id="research" class="tint">
+  <div class="wrap block">
+    <p class="kicker">03 / Model evaluation</p>
+    <h2>What does a second<br>sample <em>change?</em></h2>
+    <p class="lead">In the matched Aalto test, the two-probe policy produced 109 fewer genuine rejections per 1,000 decisions. The paired policy still rejected nearly half of genuine attempts.</p>
+    <p>A probe is a fresh typing sample. Compare one and two probes below, or switch to a historical benchmark to see what changed with a stricter calibration target.</p>
+    <div class="chart">
+  <div class="switch" role="group" aria-label="Evaluation protocol">
+    <button data-protocol="paired" aria-pressed="true">Aalto · Paired</button>
+    <button data-protocol="aalto" aria-pressed="false">Aalto · Original</button>
+    <button data-protocol="cmu" aria-pressed="false">CMU · Cross-session</button>
+  </div>
+  <div id="measured" aria-live="polite"></div>
+</div>
+    <details class="breakdown"><summary>Detailed evaluation · Which decisions changed?</summary>
+      <p>Matched Aalto test · v1 seed 123 · 1,000 genuine decisions. Read each row from the one-probe policy to the two-probe policy.</p>
+      <div id="changes"></div>
+      <p>Balanced accuracy gives genuine and impostor decisions equal weight. It rose from 70.55% to 76.02%. Overall accuracy exceeds 98% even with frequent rejections because impostor comparisons outnumber genuine ones 999 to one.</p>
+    </details>
+    <details><summary>Training and leakage controls</summary>
+      <p>Aalto sentence typing and CMU fixed-password repetitions contributed to the mixed model. Training used pairs within a dataset and split. Genuine pairs used distinct samples from one person, impostor pairs used different people. The normaliser was fitted on Aalto training data, excluding padding and missing transitions.</p>
+      <p>Bundle 1.0.0 uses the v1 encoder (seed 123) with separate cutoffs calibrated on the Aalto paired development cohort. The original Aalto and CMU operating points are historical comparisons.</p>
+    </details>
+    <details><summary>Three protocols, three different questions</summary>
+      <p><strong>Aalto · single session.</strong> Training, validation and test users were separated. Five reference samples were reserved per eligible test typist. Each remaining probe was compared with the owner and one sampled wrong identity.</p>
+      <p><strong>CMU · across sessions.</strong> Training used sessions 1–6 from ten people. Sessions 7–8 from those people supplied calibration. For 41 other users, session 7 provided references and session 8 provided probes. Every probe was compared with every test reference.</p>
+      <p><strong>Aalto · paired confirmation.</strong> The same test users and first probes were retained across modes. The second probe is a different sample from the same typist. The test partition had already been studied in aggregate, so future tuning needs fresh users.</p>
+    </details>
+    <details><summary>Reading false accepts and false rejects</summary>
+      <p>False acceptance rate (FAR) is the share of impostor decisions accepted. False rejection rate (FRR) is the share of genuine decisions rejected. Lowering a distance cutoff makes acceptance harder for everyone. A calibration target can differ substantially from the observed test rate.</p>
+    </details>
+  </div>
+</section>
+<section id="engineering" class="wrap block">
+  <p class="kicker">04 / Engineering</p>
+  <div class="split">
+    <div>
+      <h2>One model.<br><em>Two local paths.</em></h2>
+      <h3>Local application</h3>
+      <p>React and TypeScript capture keystrokes. FastAPI runs the PyTorch model on CPU. SQLite stores the reference and supports optional, consented research recordings.</p>
+      <h3>Stateless adapter</h3>
+      <p>A separate local API reconstructs the reference on each request from five timing sequences. It returns only a version, probe count and decision. Its application code writes no biometric records.</p>
+      <h3>Serving bundle</h3>
+      <p>Bundle 1.0.0 ties the encoder, normaliser, configuration and both thresholds together. The loader checks their hashes and runs a smoke inference before accepting comparisons.</p>
+    </div>
+    <figure class="bench">
+      <figcaption><span class="micro">Local CPU benchmark</span><h3>Time per comparison</h3></figcaption>
+      <div class="switch" role="group" aria-label="Events per synthetic sample">
+        <button data-length="19" aria-pressed="false">19 events</button><button data-length="70" aria-pressed="true">70 events</button>
+      </div>
+      <div id="latency" aria-live="polite"></div>
+      <p>Median of 60 warm trials on macOS ARM64 with synthetic samples. Comparison includes rebuilding the reference. HTTP includes local request handling. Hosted latency is unknown.</p>
+    </figure>
+  </div>
+  <details><summary>Consistency and regression checks</summary>
+    <p>Training and serving share the timing normaliser. Tests cover event ordering, overlap, variable lengths and masking. The stateless path matched direct inference within absolute tolerances of 10⁻⁷ seconds for raw timings and 10⁻⁶ for normalised features, embeddings, centroids and distances. Decisions had to match exactly, including near each cutoff.</p>
+    <p>The local D1 evaluation passed 72 backend and nine frontend tests, plus an isolated Chrome workflow. These checks establish software behaviour. They cannot establish biometric accuracy.</p>
+  </details>
+</section>
+<section class="dark" id="demo">
+  <div class="wrap block">
+    <p class="kicker">05 / Application demo</p>
+    <h2>Cadence <em>in practice.</em></h2>
+    DEMO_PANEL
+  </div>
+</section>
+<section id="limits" class="wrap block">
+  <p class="kicker">06 / Limitations</p>
+  <h2>Where the evidence <em>ends.</em></h2>
+  <div class="notes">
+    <div><h3>Population and hardware</h3><p>Sentence typing and a fixed password represent different tasks. The datasets cannot represent every typist, device or keyboard. A within-person hardware switch remains unmeasured.</p></div>
+    <div><h3>Changing rhythms</h3><p>Pace, session and enrolment consistency can affect comparisons. A second sample adds effort and genuine rejections remain frequent. Different sampling rules prevent a clean cross-dataset ranking.</p></div>
+    <div><h3>Replay and privacy</h3><p>Submitted timings can be replayed. Offline impostor comparisons do not measure spoof resistance. Timing patterns can be sensitive even without text. False accepts still occur. Benchmark results cannot predict accuracy in everyday browser use.</p></div>
+  </div>
+</section>
+<section class="tint" id="try">
+  <div class="wrap block split">
+    <div><p class="kicker">Public access · Restricted</p><h2>Try Cadence</h2></div>
+    <div>
+      <h3>Public verification temporarily unavailable</h3>
+      <p>Cadence runs locally. Public enrolment and remote verification are intentionally disabled while dataset and model usage permissions and hosting providers’ biometric processing policies remain unresolved.</p>
+      <p>The application demo shows the recorded workflow. This site neither collects nor transmits your keystroke timings.</p>
+      <p>Cadence is experimental and unsuitable for production authentication. Do not use it to grant account access.</p>
+      <div class="actions"><a href="#demo">Application demo ↑</a><a href="#research">Model evaluation ↑</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="wrap block" id="references">
+  <p class="kicker">Technical references</p>
+  <p>Cadence is an independent, non-commercial project.</p>
+  <p>Vivek Dhakal, Anna Maria Feit, Per Ola Kristensson and Antti Oulasvirta. <a href="https://doi.org/10.1145/3173574.3174220" target="_blank" rel="noopener noreferrer"><cite>Observations on Typing from 136 Million Keystrokes.</cite></a> Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems (CHI ’18). ACM, 2018, pp. 1–12. <a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" target="_blank" rel="noopener noreferrer">Aalto 136M Keystrokes dataset</a></p>
+  <p>Kevin S. Killourhy and Roy A. Maxion. <a href="https://doi.org/10.1109/DSN.2009.5270346" target="_blank" rel="noopener noreferrer"><cite>Comparing Anomaly-Detection Algorithms for Keystroke Dynamics.</cite></a> 2009 IEEE/IFIP International Conference on Dependable Systems &amp; Networks (DSN ’09). IEEE, 2009, pp. 125–134. <a href="https://www.cs.cmu.edu/~keystroke/" target="_blank" rel="noopener noreferrer">Carnegie Mellon keystroke benchmark</a></p>
+  <div class="byline">
+    <span>Cadence by <strong>Richa Gupta</strong></span>
+    <a href="https://www.linkedin.com/in/richa-gupta-cse" target="_blank" rel="noopener noreferrer" aria-label="Richa Gupta on LinkedIn" title="LinkedIn · richa-gupta-cse">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3"/><g fill="var(--paper)"><circle cx="6.4" cy="6.5" r="1.8"/><path d="M5 10h3v9H5zm5 0h3v1.3c.7-1.1 1.8-1.6 3.1-1.6 2.6 0 3.9 1.6 3.9 4.6V19h-3v-4.5c0-1.6-.6-2.3-1.8-2.3-1.4 0-2.2 1-2.2 2.6V19h-3z"/></g></svg>
+    </a>
+    <a href="https://github.com/Richa-2005" target="_blank" rel="noopener noreferrer" aria-label="Richa Gupta on GitHub" title="GitHub · Richa-2005">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.13c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+    </a>
+  </div>
+</footer>
+</body>
+</html>

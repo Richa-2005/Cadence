@@ -8,7 +8,8 @@ import tempfile
 import threading
 import time
 
-from fastapi.staticfiles import StaticFiles
+import json
+from scripts import pilot
 import uvicorn
 
 import src.api.app as api
@@ -27,7 +28,7 @@ def main():
         def isolated_server():
             return {'token': token}
 
-        api.app.mount('/', StaticFiles(directory=root / 'frontend/dist', html=True))
+        pilot.configure(api.ROOT, 'p01', root / 'frontend/dist')
         sock.bind(('127.0.0.1', 0))
         server = uvicorn.Server(uvicorn.Config(api.app, log_level='warning'))
         thread = threading.Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
@@ -39,7 +40,13 @@ def main():
                     raise RuntimeError('Isolated API did not start')
                 time.sleep(.05)
             subprocess.run(['node', 'frontend/e2e/workflow.mjs'], cwd=root, check=True,
-                           input=f'{sock.getsockname()[1]} {token}', text=True, timeout=120)
+                           input=json.dumps([sock.getsockname()[1], token, str(api.ROOT / 'export.json')]),
+                           text=True, timeout=120)
+            exported = json.loads((api.ROOT / 'export.json').read_text())
+            counts = pilot.summarize(exported['recordings'], 'p01')
+            if counts != dict(enrolments=1, single=1, same_visit=0, under_24h=1, eligible_pairs=0):
+                raise RuntimeError('Unexpected pilot counts')
+            print('PASS: synthetic return visit classified as under 24 hours')
         finally:
             server.should_exit = True
             thread.join(timeout=5)

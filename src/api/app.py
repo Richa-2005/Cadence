@@ -53,7 +53,8 @@ class VerifyRequest(BaseModel):
 
 @contextmanager
 def db():
-    connection = sqlite3.connect(ROOT / 'artifacts/local_profiles.sqlite3')
+    database = getattr(app.state, 'database', ROOT / 'artifacts/local_profiles.sqlite3')
+    connection = sqlite3.connect(database)
     try:
         with connection:
             yield connection

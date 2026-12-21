@@ -28,6 +28,8 @@ frontend/dist/
 
 # env / secrets
 .env
+.env.*
+!.env.example
 *.local
 
 # os
@@ -38,7 +40,29 @@ docs/
 # Local model assets and evaluation exports
 /artifacts/
 /release/*.zip
+cadence-serving-*.zip
 /notebooks/*.ipynb
 *.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.npz
+*.npy
+normalizer.json
+local_reference.json
+*.sqlite
+*.sqlite-*
 *.sqlite3*
+*.db
+*.db-*
 *.tsbuildinfo
+
+# Local volunteer exports (including browser download duplicates)
+cadence-recordings*.json
+
+# Private release checklist, including copies outside docs/
+V1_RELEASE.md
+
+# Isolated static research site
+/frontend/dist-showcase/
